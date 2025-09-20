@@ -1,0 +1,56 @@
+# Nama workflow yang akan tampil di tab "Actions" GitHub
+name: Deploy to GitHub Pages
+
+# Pemicu: Kapan workflow ini harus dijalankan
+on:
+  # Jalankan setiap kali ada 'push' ke branch 'main'
+  push:
+    branches:
+      - main
+  # Memungkinkan Anda menjalankan workflow ini secara manual dari tab Actions
+  workflow_dispatch:
+
+# Izin (permissions) yang dibutuhkan oleh workflow untuk deploy ke GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Konfigurasi untuk mencegah beberapa proses deployment berjalan bersamaan
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+# Daftar pekerjaan (jobs) yang akan dijalankan
+jobs:
+  # Satu-satunya pekerjaan dalam workflow ini adalah 'deploy'
+  deploy:
+    # Mengatur lingkungan deployment ke GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }} # URL akan dibuat secara otomatis
+    
+    # Menentukan jenis sistem operasi untuk menjalankan job
+    runs-on: ubuntu-latest
+    
+    # Langkah-langkah (steps) yang akan dieksekusi
+    steps:
+      # Langkah 1: Mengunduh (checkout) kode dari repository Anda
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Langkah 2: Mengkonfigurasi GitHub Pages
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # Langkah 3: Membangun artefak (file website) untuk diunggah
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Path ke file website Anda. '.' berarti dari root folder.
+          path: '.'
+
+      # Langkah 4: Melakukan deployment artefak ke GitHub Pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
